@@ -1,6 +1,6 @@
 // Copia locale dell'app, per aprirla anche senza rete. Cambia V quando cambiano i file in vendor/.
-const V = 'bollette2-v1';
-const FILE = ['./', 'app.css', 'manifest.json', 'js/app.js', 'js/dati.js', 'js/lettura.js', 'js/pdf-testo.js', 'js/archivio.js',
+const V = 'bollette2-v2';
+const FILE = ['./', 'app.css', 'manifest.json', 'js/app.js', 'js/tema.js', 'js/dati.js', 'js/lettura.js', 'js/pdf-testo.js', 'js/archivio.js',
   'vendor/chart.js', 'vendor/mega.js', 'vendor/pdf.mjs', 'vendor/pdf.worker.mjs', 'vendor/archivo.woff2', 'icone/icona-192.png', 'icone/icona-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('bollette2-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));

@@ -12,15 +12,16 @@ const oggi = () => { const d = new Date(); return new Date(d - d.getTimezoneOffs
 const dataIt = s => s ? s.split('-').reverse().join('/') : '';
 const IC = {
   casa: '<path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4"/>', L: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>', G: '<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3.500 2-4.500 0 2 1 3 2 3 1.500-2 .5-6 2-9.500z"/>', A: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',
-  conf: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>', elenco: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>', piu: '<path d="M12 5v14M5 12h14"/>', imp: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/>', pdf: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M12 18v-7M9 13.500 12 11l3 2.500"/>'
+  conf: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>', elenco: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>', piu: '<path d="M12 5v14M5 12h14"/>', imp: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/>', sole: '<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/>', luna: '<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>', pdf: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M12 18v-7M9 13.500 12 11l3 2.500"/>'
 };
 const ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 const col = u => `--c:var(--${u});--ct:var(--${u}t)`;
+const temaTondo = () => `<button class="tondo" data-az="tema" aria-label="Cambia tema chiaro o scuro" title="Cambia tema"><span class="se-scuro" style="line-height:0">${ic('sole')}</span><span class="se-chiaro" style="line-height:0">${ic('luna')}</span></button>`;
 const ls = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
 
 let vista = 'casa', Y = new Date().getFullYear(), demo = false, stato = '', cumul = false, finoA = 0, utConf = 'L', filtroU = '', filtroY = '';
 let nascosti = new Set(); try { nascosti = new Set(JSON.parse(ls.get('bollette_anni_off') || '[]').map(Number)); } catch { }
-let grafici = [], M = null, coda = [], codaTot = 0, installa = null;
+let grafici = [], anima = true, M = null, coda = [], codaTot = 0, installa = null;
 
 let tAvv;
 function avviso(t, err) { const e = $('avviso'); e.textContent = t; e.className = 'vis' + (err ? ' err' : ''); clearTimeout(tAvv); tAvv = setTimeout(() => e.className = err ? 'err' : '', err ? 8000 : 4000); }
@@ -40,15 +41,15 @@ function render() {
   r.innerHTML = `<div class="app"><nav class="lato" aria-label="Sezioni"><div class="marchio"><img src="icone/icona.svg" alt="">Bollette casa</div>
    <button class="tasto pr" data-vai="aggiungi">${ic('piu')}Aggiungi bolletta</button><div class="stacco"></div>
    ${voce('casa', 'casa', 'Riepilogo')}${UTZ.map(u => voce(u, u, UN[u])).join('')}${voce('conf', 'conf', 'Confronto anni')}${voce('elenco', 'elenco', 'Tutte le bollette')}${voce('imp', 'imp', 'Impostazioni')}
-   <div class="fondo sec"><div class="stato">${esc(stato)}</div></div></nav>
-   <main>${demo ? '<p class="esito no" style="margin:0 0 20px">Stai guardando dati di esempio: le modifiche non vengono salvate. <button class="tasto picc" data-az="fineDemo">Vai all\'accesso</button></p>' : ''}${html}</main>
+   <div class="fondo sec"><button class="tema" data-az="tema"><span class="se-chiaro" style="line-height:0">${ic('luna')}</span><span class="se-scuro" style="line-height:0">${ic('sole')}</span><span class="se-chiaro" style="color:var(--testo)">Tema scuro</span><span class="se-scuro" style="color:var(--testo)">Tema chiaro</span></button><div class="stato">${esc(stato)}</div></div></nav>
+   <main><div class="cima"><div class="marchio"><img src="icone/icona.svg" alt="">Bollette casa</div>${temaTondo()}</div>${demo ? '<p class="esito no" style="margin:0 0 20px">Stai guardando dati di esempio: le modifiche non vengono salvate. <button class="tasto picc" data-az="fineDemo">Vai all\'accesso</button></p>' : ''}${html}</main>
    <nav class="barra" aria-label="Sezioni">${mob('casa', 'casa', 'Riepilogo')}${mob('conf', 'conf', 'Confronto')}${mob('aggiungi', 'piu', 'Aggiungi', 'class="piu"')}${mob('elenco', 'elenco', 'Bollette')}${mob('imp', 'imp', 'Impostaz.')}</nav></div>`;
   dopo?.();
 }
-function vai(v) { if (vista === 'modulo' && v !== 'modulo') { M = null; coda = []; } vista = v; render(); scrollTo(0, 0); }
+function vai(v) { if (vista === 'modulo' && v !== 'modulo') { M = null; coda = []; } vista = v; anima = true; render(); scrollTo(0, 0); }
 
 function vIngresso(err = '') {
-  return `<div class="ingresso"><img src="icone/icona.svg" alt=""><h1>Bollette casa</h1><p class="sec" style="margin-top:6px">Accedi con l'account MEGA dedicato all'app.</p>
+  return `<div class="ingresso">${temaTondo()}<img src="icone/icona.svg" alt=""><h1>Bollette casa</h1><p class="sec" style="margin-top:6px">Accedi con l'account MEGA dedicato all'app.</p>
   <form id="fIngresso"><label>Email<input type="email" id="em" autocomplete="username" required></label><label>Password<input type="password" id="pw" autocomplete="current-password" required></label>
   <label class="sp"><input type="checkbox" id="ric" checked>Resta collegato su questo dispositivo</label><div class="err" id="errIng" role="alert">${esc(err)}</div><button class="tasto pr">Accedi</button></form>
   <button class="tasto lieve" data-az="demo" style="width:100%">Guarda l'app con dati di esempio</button></div>`;
@@ -67,17 +68,49 @@ const chips = a => a.length ? `<div class="anni" role="group" aria-label="Anni d
 const schede = () => `<div class="gruppo schede">${UTZ.map(u => `<button data-vai="${u}" aria-pressed="${vista === u}">${UN[u]}</button>`).join('')}</div>`;
 const nienteDati = t => `<div class="foglio vuoto"><p>${t}</p><button class="tasto pr" data-vai="aggiungi">Aggiungi bolletta</button></div>`;
 
+// totale scritto sopra le colonne impilate
+const totali = {
+  id: 'totali', afterDatasetsDraw(ch, _, o) {
+    if (!o.fmt) return;
+    const { ctx } = ch, n = ch.data.labels.length; if (ch.chartArea.width / n < 46) return;
+    ctx.save(); ctx.font = '600 13px Archivo, system-ui, sans-serif'; ctx.fillStyle = o.ink; ctx.textAlign = 'center';
+    for (let i = 0; i < n; i++) {
+      let t = 0, y = Infinity, x = 0, st = false;
+      ch.data.datasets.forEach((d, k) => { const v = d.data[i], e = ch.getDatasetMeta(k).data[i]; if (v && e) { t += v; y = Math.min(y, e.y); x = e.x; if (d.chiaro) st = true; } });
+      if (t) ctx.fillText((st ? '≈ ' : '') + o.fmt(t), x, y - 8);
+    }
+    ctx.restore();
+  }
+};
+const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+function velo(ctx, c, area) { const g = ctx.createLinearGradient(0, area.top, 0, area.bottom); g.addColorStop(0, c + '4d'); g.addColorStop(1, c + '00'); return g; }
 function grafico(id, tipo, labels, datasets, fmt, x = {}) {
   const c = $(id); if (!c || !window.Chart) return;
-  const ink = css('--testo2'), riga = css('--riga'), foglio = css('--foglio');
+  const ink = css('--testo2'), riga = css('--riga'), foglio = css('--foglio'), testo = css('--testo');
   Chart.defaults.font.family = 'Archivo, system-ui, sans-serif'; Chart.defaults.font.size = 13;
   const barre = tipo === 'bar';
-  datasets.forEach(d => { d.borderColor = risolvi(d.col); d.backgroundColor = risolvi(d.col); if (barre) { if (d.chiaro) d.backgroundColor += '66'; d.borderColor = foglio; d.borderWidth = x.stack ? { top: 1, bottom: 1 } : 0; d.borderRadius = x.stack ? 2 : 4; d.maxBarThickness = 26; } else { d.cubicInterpolationMode = 'monotone'; d.pointRadius ??= 0; d.pointHoverRadius = 5; d.borderWidth ??= 2; d.pointBackgroundColor = risolvi(d.col); } });
+  datasets.forEach(d => {
+    const k = risolvi(d.col); d.borderColor = d.backgroundColor = k; d.pointBackgroundColor = k;
+    if (barre) {
+      if (d.chiaro) d.backgroundColor = k + '55';
+      d.hoverBackgroundColor = d.backgroundColor; d.borderColor = foglio; d.borderWidth = x.stack ? 1 : 0; d.borderSkipped = false; d.borderRadius = x.stack ? 4 : { topLeft: 6, topRight: 6 }; d.maxBarThickness ??= x.stack ? 40 : 30;
+    } else {
+      if (!x.dritta) d.cubicInterpolationMode = 'monotone'; d.pointRadius ??= 0; d.pointHoverRadius = 5; d.pointHoverBorderWidth = 2; d.pointHoverBorderColor = foglio; d.borderWidth ??= 2; d.borderCapStyle = 'round'; d.pointBorderColor = foglio; d.pointBorderWidth = 2;
+      if (d.area) { d.fill = 'origin'; d.backgroundColor = q => q.chart.chartArea ? velo(q.chart.ctx, k, q.chart.chartArea) : 'transparent'; if (!x.zero) d.fill = 'start'; }
+    }
+  });
   grafici.push(new Chart(c, {
-    type: tipo, data: { labels, datasets }, options: {
-      responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
-      plugins: { legend: { display: false }, tooltip: { filter: i => i.raw != null && !(x.stack && !i.raw), padding: 10, callbacks: { label: i => ' ' + i.dataset.label + ': ' + fmt(i.raw), footer: x.stack ? it => 'Totale: ' + fmt(it.reduce((s, i) => s + (i.raw || 0), 0)) : undefined } } },
-      scales: { x: { stacked: !!x.stack, grid: { display: false }, border: { color: riga }, ticks: { color: ink, maxRotation: 0, autoSkip: true, autoSkipPadding: 6 } }, y: { stacked: !!x.stack, beginAtZero: tipo === 'bar' || !!x.zero, border: { display: false }, grid: { color: riga }, ticks: { color: ink, maxTicksLimit: 6, callback: v => (x.asse || (q => (+q).toLocaleString('it-IT', { maximumFractionDigits: 2 })))(v) } } }
+    type: tipo, data: { labels, datasets }, plugins: [totali], options: {
+      responsive: true, maintainAspectRatio: false, animation: anima && !quieto.matches ? { duration: 500, easing: 'easeOutCubic' } : false, interaction: { mode: 'index', intersect: false },
+      layout: { padding: { top: x.totali ? 20 : 6 } },
+      plugins: {
+        legend: { display: false }, totali: { fmt: x.totali, ink: testo },
+        tooltip: {
+          filter: i => i.raw != null && !(x.stack && !i.raw), backgroundColor: foglio, titleColor: testo, bodyColor: testo, footerColor: testo, borderColor: riga, borderWidth: 1, padding: 12, cornerRadius: 10, caretSize: 0, caretPadding: 10, boxWidth: 10, boxHeight: 10, boxPadding: 5, bodySpacing: 5, titleMarginBottom: 8, itemSort: x.stack ? undefined : (a, b) => b.datasetIndex - a.datasetIndex,
+          callbacks: { labelColor: i => { const q = risolvi(i.dataset.col) + (i.dataset.chiaro ? '55' : ''); return { backgroundColor: q, borderColor: q, borderRadius: 3 }; }, label: i => ' ' + i.dataset.label + ': ' + fmt(i.raw), footer: x.stack ? it => 'Totale: ' + fmt(it.reduce((s, i) => s + (i.raw || 0), 0)) : undefined }
+        }
+      },
+      scales: { x: { stacked: !!x.stack, grid: { display: false }, border: { color: riga }, ticks: { color: ink, maxRotation: 0, autoSkip: true, autoSkipPadding: 6 } }, y: { stacked: !!x.stack, beginAtZero: barre || !!x.zero, border: { display: false }, grid: { color: riga, drawTicks: false }, ticks: { color: ink, padding: 8, maxTicksLimit: 6, callback: v => (x.asse || (q => (+q).toLocaleString('it-IT', { maximumFractionDigits: 2 })))(v) } } }
     }
   }));
 }
@@ -113,12 +146,14 @@ function vCasa() {
   const st = D.usate().map(u => D.stima(u)).filter(f => f && f.y === Y && !f.no), aperte = st.some(f => !f.fatto);
   const senza = D.usate().filter(u => !st.some(f => f.u === u));
   const an = D.anniBollette().slice(-8), lm = Math.max(...UTZ.map(u => D.ultimoMese(Y, u)));
-  return [`<div class="testa"><h1>Riepilogo</h1>${selAnno()}</div>${schede()}
-  <section class="foglio"><div class="riga tra" style="align-items:flex-end"><div><p>Spesi nel ${Y}${lm < 12 && lm ? ' fino a ' + MESIL[lm - 1] : ''}</p><p class="spesona">${eur(T)}</p></div>${P ? `<p class="sec">${delta(T, P)} rispetto allo stesso periodo del ${Y - 1} (${eur(P)})</p>` : ''}</div>${quadro()}</section>
-  <div class="griglia" style="margin-top:16px"><section class="foglio g7"><h2>Spesa per anno</h2>${leg(D.usate().map(u => [`var(--${u})`, UN[u]]))}${tela('gAnni', 'Spesa per anno divisa per utenza')}</section>
+  return [`<div class="testa"><h1>Riepilogo</h1>${selAnno()}</div>
+  <section class="notte"><div><p>Spesi nel ${Y}${lm < 12 && lm ? ' fino a ' + MESIL[lm - 1] : ''}</p><p class="spesona">${eur(T)}</p>${P ? `<p class="sec">${delta(T, P)} sullo stesso periodo del ${Y - 1} (${eur(P)})</p>` : ''}${T > 0 ? `<div class="quote" aria-hidden="true">${UTZ.map(u => [u, D.spesa(Y, 12, u)]).filter(q => q[1] > 0).map(([u, v]) => `<i style="flex:${v};--c:var(--${u})"></i>`).join('')}</div>` : ''}</div>
+  <div class="tre">${UTZ.map(u => { const s = D.spesa(Y, 12, u), a = D.spesaMesi(Y, u), mx = Math.max(...a, .01); return `<button data-vai="${u}" style="--c:var(--${u})"><span class="nome">${ic(u)}${UN[u]}</span><div class="n">${eur(s)}</div><div class="sec">${T > 0 ? nf(s / T * 100) + '%<span class="lungo"> della spesa</span>' : '&nbsp;'}</div><div class="colonnine" aria-hidden="true">${a.map(v => v > 0 ? `<i style="height:${Math.round(v / mx * 100)}%"></i>` : '<i class="no"></i>').join('')}</div></button>`; }).join('')}</div></section>
+  <section class="foglio"><h2>Bollette del ${Y}, mese per mese</h2><p class="sec">Premi una bolletta per aprirla, o un + per aggiungere quella che manca.</p>${quadro()}</section>
+  <div class="griglia" style="margin-top:16px"><section class="foglio g7"><h2>Spesa per anno</h2>${leg([...D.usate().map(u => [`var(--${u})`, UN[u]]), ...(aperte ? [['var(--spento)', 'tinta tenue: stima']] : [])])}${tela('gAnni', 'Spesa per anno divisa per utenza')}</section>
   <div class="g5" style="display:grid;gap:16px;align-content:start">${aperte ? `<section class="foglio"><h2>Stima a fine ${Y}</h2><ul class="elenco">${st.map(f => `<li><span><i class="q" style="--c:var(--${f.u})"></i> ${UN[f.u]}</span><span><b>${eur(f.est)}</b><br><span class="sec">${f.fatto ? 'anno completo' : 'tra ' + eur(f.lo) + ' e ' + eur(f.hi)}</span></span></li>`).join('')}${st.length > 1 ? `<li><b>Totale</b><b>${eur(st.reduce((s, f) => s + f.est, 0))}</b></li>` : ''}</ul>${senza.length ? `<p class="nota">Senza ${senza.map(lc).join(' e ')}: non ci sono abbastanza dati.</p>` : ''}</section>` : ''}
   ${scad.length ? `<section class="foglio"><h2>Prossime scadenze</h2><ul class="elenco">${scad.map(({ u, b }) => `<li><span><i class="q" style="--c:var(--${u})"></i> ${UN[u]}, ${periodo(b)}</span><span><b>${eur(tot(b))}</b><br><span class="sec">${dataIt(b.scad)}</span></span></li>`).join('')}</ul></section>` : ''}</div></div>`,
-  () => { const q = document.querySelector('.quadro'), ult = q.querySelectorAll('.m')[Math.max(0, lm - 1)]; if (ult) q.scrollLeft = ult.offsetLeft + ult.offsetWidth - q.clientWidth + 8; grafico('gAnni', 'bar', an.map(String), D.usate().map(u => ({ label: UN[u], col: `var(--${u})`, data: an.map(y => D.spesa(y, 12, u)) })), eur, { stack: true, asse: assEur }); }];
+  () => { const q = document.querySelector('.quadro'), ult = q.querySelectorAll('.m')[Math.max(0, lm - 1)]; if (ult) q.scrollLeft = ult.offsetLeft + ult.offsetWidth - q.clientWidth + 8; grafico('gAnni', 'bar', an.map(String), D.usate().map(u => ({ label: UN[u], col: `var(--${u})`, data: an.map(y => D.spesa(y, 12, u)) })).concat(st.filter(f => !f.fatto).map(f => ({ label: UN[f.u] + ' (stima)', col: `var(--${f.u})`, chiaro: true, data: an.map(y => y === f.y ? r2(f.est - f.act) : null) }))), eur, { stack: true, asse: assEur, totali: v => nf(v) + ' €' }); }];
 }
 
 // ---------- utenza ----------
@@ -129,27 +164,28 @@ function tabella(lista, conU) {
   }).join('')}</tbody></table></div>${lista.some(x => x.b.stimata) ? '<p class="nota">* consumo in parte stimato dal fornitore</p>' : ''}`;
 }
 function vUtenza(u) {
-  const testa = `<div class="testa"><h1>${UN[u]}</h1>${selAnno()}<button class="tasto" data-az="nuova" data-u="${u}">${ic('piu')}Aggiungi</button></div>${schede()}`;
+  const testa = `<div class="testa"><div class="titolo" style="${col(u)}"><span>${ic(u)}</span><h1>${UN[u]}</h1></div>${selAnno()}<button class="tasto" data-az="nuova" data-u="${u}">${ic('piu')}Aggiungi</button></div>${schede()}`;
   const an = D.anni(), conC = an.filter(y => D.consumo(y, 12, u) > 0), yb = an.filter(y => D.S[u].b.some(b => b.y === y));
   if (!conC.length && !yb.length) return [testa + nienteDati(`Nessuna bolletta ${u === 'A' ? "dell'acqua" : u === 'G' ? 'del gas' : 'della luce'} registrata.`)];
   const lm = D.ultimoMese(Y, u), sp = D.spesa(Y, lm, u), spP = D.spesa(Y - 1, lm, u), c = D.consumo(Y, lm, u), cP = D.consumo(Y - 1, lm, u), uc = D.costoUnita(Y, u), ucP = D.costoUnita(Y - 1, u);
   const vs = d => d ? `${d} sul ${Y - 1}` : '', yv = conC.filter(visibile), vk = u === 'L' ? VK : VK.slice(0, 5), vcol = ['v1', 'v2', 'v3', 'v4', 'v5', 'v7'];
+  const va = vk.map((k, i) => ({ n: VN[u][k], c: vcol[i], v: r2(D.S[u].b.filter(b => b.y === Y).reduce((s, b) => s + b[k], 0)) })).filter(q => Math.abs(q.v) >= .005).sort((a, b) => b.v - a.v), vm = Math.max(.01, ...va.map(q => q.v));
   const F = u === 'L' ? MESI.map((_, i) => D.fasce(Y, i + 1)) : [], haF = F.some(Boolean), Ft = [0, 1, 2].map(k => F.reduce((s, f) => s + (f ? f[k] : 0), 0)), Fs = Ft.reduce((a, b) => a + b, 0);
   const lista = D.S[u].b.filter(b => b.y === Y).sort((a, b) => a.m - b.m).map(b => ({ u, b }));
   const ucy = yb.filter(y => D.costoUnita(y, u) != null);
   return [`${testa}<div class="numeri">${numero('Spesa da inizio anno', eur(sp), vs(delta(sp, spP)))}${numero('Consumo da inizio anno', nfc(c) + ' ' + UNIT[u], vs(delta(c, cP)))}${numero('Costo medio per ' + UNIT[u], uc != null ? nf(uc, 3) + ' €' : '-', vs(delta(uc, ucP)) || (u === 'L' ? 'canone RAI escluso' : ''))}${numero('Spesa media al mese', lm ? eur(sp / lm) : '-', u === 'L' ? 'canone RAI incluso' : '')}</div>
-  <div class="griglia"><section class="foglio ${haF ? 'g7' : 'g12'}"><h2>Consumo mensile</h2>${leg([[`var(--${u})`, Y], ['var(--spento)', Y - 1]])}${tela('g1', 'Consumo mensile')}</section>
-  ${haF ? `<section class="foglio g5"><h2>Fasce orarie</h2>${leg([['var(--v1)', 'F1 ' + nf(Ft[0] / Fs * 100) + '%'], ['var(--v2)', 'F2 ' + nf(Ft[1] / Fs * 100) + '%'], ['var(--v3)', 'F3 ' + nf(Ft[2] / Fs * 100) + '%']])}${tela('gF', 'Consumo per fascia oraria')}</section>` : ''}
-  <section class="foglio g12"><div class="riga tra"><h2>Consumi di tutti gli anni</h2><div class="gruppo"><button data-az="cumul" data-v="" aria-pressed="${!cumul}">Mese per mese</button><button data-az="cumul" data-v="1" aria-pressed="${cumul}">Cumulato</button></div></div><div style="margin-top:10px">${chips(conC)}</div>${tela('g2', 'Consumi mensili di tutti gli anni')}</section>
+  <div class="griglia"><section class="foglio g7"><h2>Consumo mensile</h2>${leg([[`var(--${u})`, Y], ['var(--ombraB)', Y - 1]])}${tela('g1', 'Consumo mensile')}</section>
+  ${haF ? `<section class="foglio g5"><h2>Fasce orarie</h2>${leg([['var(--f1)', 'F1 ' + nf(Ft[0] / Fs * 100) + '%'], ['var(--f2)', 'F2 ' + nf(Ft[1] / Fs * 100) + '%'], ['var(--f3)', 'F3 ' + nf(Ft[2] / Fs * 100) + '%']])}${tela('gF', 'Consumo per fascia oraria')}</section>` : `<section class="foglio g5"><h2>Costo medio per ${UNIT[u]}</h2><p class="sec">${u === 'L' ? 'Tutte le voci, canone RAI escluso' : 'Tutte le voci comprese'}</p>${tela('g4', 'Costo medio per unità')}</section>`}
+  <section class="foglio ${haF ? 'g7' : 'g12'}"><div class="riga tra"><h2>Consumi di tutti gli anni</h2><div class="gruppo"><button data-az="cumul" data-v="" aria-pressed="${!cumul}">Mese per mese</button><button data-az="cumul" data-v="1" aria-pressed="${cumul}">Cumulato</button></div></div><div style="margin-top:10px">${chips(conC)}</div>${tela('g2', 'Consumi mensili di tutti gli anni')}</section>${haF ? `<section class="foglio g5"><h2>Costo medio per ${UNIT[u]}</h2><p class="sec">${u === 'L' ? 'Tutte le voci, canone RAI escluso' : 'Tutte le voci comprese'}</p>${tela('g4', 'Costo medio per unità')}</section>` : ''}
   <section class="foglio g7"><h2>Spesa annua per voce</h2>${leg(vk.map((k, i) => [`var(--${vcol[i]})`, VN[u][k]]))}${tela('g3', 'Spesa annua per voce')}</section>
-  <section class="foglio g5"><h2>Costo medio per ${UNIT[u]}</h2><p class="sec">${u === 'L' ? 'Tutte le voci, canone RAI escluso' : 'Tutte le voci comprese'}</p>${tela('g4', 'Costo medio per unità')}</section>
+  <section class="foglio g5"><h2>Dove va la spesa del ${Y}</h2>${va.length ? `<ul class="voci">${va.map(q => `<li><div><span>${q.n}</span><b>${eur(q.v)}</b></div><div class="pista" style="--c:var(--${q.c})"><i style="width:${Math.max(0, q.v / vm * 100).toFixed(1)}%"></i></div></li>`).join('')}</ul>` : '<p class="sec">Nessuna bolletta in questo anno.</p>'}</section>
   <section class="foglio g12"><h2>Bollette del ${Y}</h2>${lista.length ? tabella(lista) : '<p class="sec">Nessuna bolletta in questo anno.</p>'}</section></div>`, () => {
     const q = v => nfc(v) + ' ' + UNIT[u];
-    grafico('g1', 'bar', MESI, [{ label: String(Y - 1), col: 'var(--spento)', data: MESI.map((_, i) => D.cv(Y - 1, i + 1, u)) }, { label: String(Y), col: `var(--${u})`, data: MESI.map((_, i) => D.cv(Y, i + 1, u)) }], q);
-    if (haF) grafico('gF', 'bar', MESI, [0, 1, 2].map(k => ({ label: 'F' + (k + 1), col: `var(--v${k + 1})`, data: F.map(f => f ? r2(f[k]) : null) })), q, { stack: true });
-    grafico('g2', 'line', MESI, yv.map(y => { const l = D.ultimoMese(y, u); let run = 0; return { label: String(y), col: colAnno(y), borderWidth: y === Y ? 3.5 : 1.75, order: y === Y ? 0 : 1, data: MESI.map((_, i) => { const v = D.cv(y, i + 1, u); if (!cumul) return v; run += v || 0; return i < l ? r2(run) : null; }) }; }), q, { zero: true });
-    grafico('g3', 'bar', yb.map(String), vk.map((k, i) => ({ label: VN[u][k], col: `var(--${vcol[i]})`, data: yb.map(y => r2(D.S[u].b.filter(b => b.y === y).reduce((s, b) => s + b[k], 0))) })), eur, { stack: true, asse: assEur });
-    grafico('g4', 'line', ucy.map(String), [{ label: UN[u], col: `var(--${u})`, pointRadius: 4, data: ucy.map(y => D.costoUnita(y, u)) }], v => nf(v, 3) + ' €', { asse: v => nf(v, 2) + ' €' });
+    grafico('g1', 'bar', MESI, [{ label: String(Y - 1), col: 'var(--ombraB)', grouped: false, order: 2, barPercentage: .95, maxBarThickness: 46, data: MESI.map((_, i) => D.cv(Y - 1, i + 1, u)) }, { label: String(Y), col: `var(--${u})`, grouped: false, order: 1, barPercentage: .5, maxBarThickness: 24, data: MESI.map((_, i) => D.cv(Y, i + 1, u)) }], q);
+    if (haF) grafico('gF', 'bar', MESI, [0, 1, 2].map(k => ({ label: 'F' + (k + 1), col: `var(--f${k + 1})`, data: F.map(f => f ? r2(f[k]) : null) })), q, { stack: true });
+    grafico('g2', 'line', MESI, yv.map(y => { const l = D.ultimoMese(y, u); let run = 0; return { label: String(y), col: colAnno(y), borderWidth: y === Y ? 3.5 : 1.75, area: y === Y, order: y === Y ? 0 : 1, data: MESI.map((_, i) => { const v = D.cv(y, i + 1, u); if (!cumul) return v; run += v || 0; return i < l ? r2(run) : null; }) }; }), q, { zero: true });
+    grafico('g3', 'bar', yb.map(String), vk.map((k, i) => ({ label: VN[u][k], col: `var(--${vcol[i]})`, data: yb.map(y => r2(D.S[u].b.filter(b => b.y === y).reduce((s, b) => s + b[k], 0))) })), eur, { stack: true, asse: assEur, totali: v => nf(v) + ' €' });
+    grafico('g4', 'line', ucy.map(String), [{ label: UN[u], col: `var(--${u})`, pointRadius: 5, borderWidth: 3, area: true, data: ucy.map(y => D.costoUnita(y, u)) }], v => nf(v, 3) + ' €', { dritta: true, asse: v => nf(v, 2) + ' €' });
   }];
 }
 
@@ -167,15 +203,15 @@ function vConf() {
   const mesi = [12, ...Array.from({ length: 11 }, (_, i) => i + 1)];
   return [`<div class="testa"><h1>Confronto anni</h1><label class="riga sec">Periodo <select data-ch="fino"><option value="0">Come l'anno in corso (${nomeFino(autoFino())})</option>${mesi.map(n => `<option value="${n}"${finoA === n ? ' selected' : ''}>${n === 12 ? 'Anno intero' : 'Gennaio–' + MESIL[n - 1]}</option>`).join('')}</select></label></div>
   <div style="margin-bottom:16px">${chips(righe.map(r => r.y))}</div>
-  <div class="griglia"><section class="foglio g6"><h2>Spesa per anno</h2><p class="sec">${nomeFino(up)[0].toUpperCase() + nomeFino(up).slice(1)}</p>${leg([...UU.map(x => [`var(--${x})`, UN[x]]), ...(up === 12 && aperta ? [['var(--spento)', 'tinta chiara: stima']] : [])])}${tela('c1', 'Spesa per anno')}</section>
+  <div class="griglia"><section class="foglio g6"><h2>Spesa per anno</h2><p class="sec">${nomeFino(up)[0].toUpperCase() + nomeFino(up).slice(1)}</p>${leg([...UU.map(x => [`var(--${x})`, UN[x]]), ...(up === 12 && aperta ? [['var(--spento)', 'tinta tenue: stima']] : [])])}${tela('c1', 'Spesa per anno')}</section>
   <section class="foglio g6"><h2>Spesa cumulata</h2><p class="sec">Ogni bolletta è divisa sui mesi che copre${aperta ? '; tratteggio: stima ' + ly : ''}</p>${leg(R.map(r => [colAnno(r.y), r.y]))}${tela('c2', 'Spesa cumulata mese per mese')}</section>
   <section class="foglio g12"><div class="riga tra"><h2>Tabella</h2><button class="tasto picc" data-az="csv">Scarica per Excel</button></div><div class="scorri"><table><thead><tr><th>Anno</th>${UU.map(x => `<th>${UN[x]}</th><th>${UNIT[x]}</th><th>€/${UNIT[x]}</th>`).join('')}<th>Totale</th><th>Variazione</th></tr></thead><tbody>${R.slice().reverse().map(r => `<tr><td><b>${r.y}</b></td>${UU.map(x => `<td>${eur(r.s[x])}</td><td>${r.c[x] ? nfc(r.c[x]) : '-'}</td><td>${r.uc[x] != null ? nf(r.uc[x], 3) : '-'}</td>`).join('')}<td><b>${eur(r.t)}</b></td><td>${per[r.y - 1] ? delta(r.t, per[r.y - 1].t) : ''}</td></tr>`).join('')}</tbody></table></div></section>
   ${note ? `<section class="foglio g12"><h2>Come è calcolata la stima ${ly}</h2><ul class="elenco">${note}</ul><p class="nota">Non considera variazioni di prezzo future né conguagli.</p></section>` : ''}
   <section class="foglio g12"><div class="riga tra"><h2>Mappa dei consumi (${UNIT[u]})</h2><div class="gruppo">${UU.map(x => `<button data-az="utConf" data-u="${x}" aria-pressed="${x === u}">${UN[x]}</button>`).join('')}</div></div><div class="scorri"><table class="calore"><thead><tr><th></th>${MESI.map(m => `<th>${m}</th>`).join('')}<th>Totale</th></tr></thead><tbody>${yh.map(y => `<tr><td><b>${y}</b></td>${MESI.map((_, i) => { const v = D.cv(y, i + 1, u); return v == null ? '<td class="sec">-</td>' : `<td style="background:color-mix(in srgb,var(--${u}) ${Math.round(6 + 54 * (mx ? Math.max(v, 0) / mx : 0))}%,var(--foglio))">${nfc(v)}</td>`; }).join('')}<td><b>${nfc(D.consumo(y, 12, u))}</b></td></tr>`).join('')}</tbody></table></div></section></div>`, () => {
     const yl = R.map(r => r.y), ds = UU.map(x => ({ label: UN[x], col: `var(--${x})`, data: R.map(r => r2(r.s[x])) }));
     if (up === 12) F.forEach(f => { if (f && !f.no && !f.fatto) ds.push({ label: UN[f.u] + ' (stima)', col: `var(--${f.u})`, chiaro: true, data: yl.map(y => y === f.y ? r2(f.est - f.act) : null) }); });
-    grafico('c1', 'bar', yl.map(String), ds, eur, { stack: true, asse: assEur });
-    const l2 = yl.map(y => { const l = Math.max(...UU.map(x => D.ultimoMese(y, x))), a = UU.map(x => D.spesaMesi(y, x)); let run = 0; return { label: String(y), col: colAnno(y), borderWidth: y === ly ? 3.5 : 1.75, data: MESI.map((_, i) => { run += a.reduce((s, q) => s + q[i], 0); return i < l ? r2(run) : null; }) }; });
+    grafico('c1', 'bar', yl.map(String), ds, eur, { stack: true, asse: assEur, totali: v => nf(v) + ' €' });
+    const l2 = yl.map(y => { const l = Math.max(...UU.map(x => D.ultimoMese(y, x))), a = UU.map(x => D.spesaMesi(y, x)); let run = 0; return { label: String(y), col: colAnno(y), borderWidth: y === ly ? 3.5 : 1.75, area: y === ly, data: MESI.map((_, i) => { run += a.reduce((s, q) => s + q[i], 0); return i < l ? r2(run) : null; }) }; });
     if (aperta) { const a = Object.fromEntries(F.map(f => [f.u, D.spesaMesi(ly, f.u)])), m0 = Math.max(1, Math.min(...F.map(f => f.lb))); let run = 0; l2.push({ label: 'Stima ' + ly, col: colAnno(ly), borderDash: [6, 4], data: MESI.map((_, i) => { F.forEach(f => run += i + 1 <= f.lb ? a[f.u][i] : f.mon[i]); return i + 1 >= m0 ? r2(run) : null; }) }); }
     grafico('c2', 'line', MESI, l2, eur, { asse: assEur, zero: true });
   }];
@@ -319,7 +355,7 @@ async function prossimo() {
 function vImp() {
   const inst = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const iOS = /iPad|iPhone/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  return [`<div class="testa"><h1>Impostazioni</h1></div><div class="griglia"><section class="foglio g6"><h2>App su questo dispositivo</h2>${inst ? '<p class="sec">L\'app è installata.</p>' : installa ? '<p class="sec" style="margin-bottom:12px">Avrai icona e finestra propria, e potrai consultarla senza rete.</p><button class="tasto pr" data-az="installa">Installa l\'app</button>' : `<p class="sec">${iOS ? 'In Safari premi Condividi, poi «Aggiungi alla schermata Home».' : 'Con Chrome o Edge: apri il menu del browser e scegli «Installa Bollette casa».'}</p>`}</section>
+  return [`<div class="testa"><h1>Impostazioni</h1></div><div class="griglia"><section class="foglio g12"><div class="riga tra"><div><h2>Aspetto</h2><p class="sec">La scelta vale solo per questo dispositivo.</p></div><div class="gruppo">${[['chiaro', 'Chiaro'], ['scuro', 'Scuro'], ['', 'Come il dispositivo']].map(([v, n]) => `<button data-az="temaScelto" data-v="${v}" aria-pressed="${tema.scelta() === v}">${n}</button>`).join('')}</div></div></section><section class="foglio g6"><h2>App su questo dispositivo</h2>${inst ? '<p class="sec">L\'app è installata.</p>' : installa ? '<p class="sec" style="margin-bottom:12px">Avrai icona e finestra propria, e potrai consultarla senza rete.</p><button class="tasto pr" data-az="installa">Installa l\'app</button>' : `<p class="sec">${iOS ? 'In Safari premi Condividi, poi «Aggiungi alla schermata Home».' : 'Con Chrome o Edge: apri il menu del browser e scegli «Installa Bollette casa».'}</p>`}</section>
   <section class="foglio g6"><h2>Sincronizzazione</h2><p class="sec stato" style="margin-bottom:12px">${esc(stato)}</p><button class="tasto" data-az="aggiorna">Aggiorna da MEGA</button></section>
   <section class="foglio g6"><h2>Backup</h2><p class="sec" style="margin-bottom:12px">Il file contiene tutte le bollette e i consumi.</p><div class="riga"><button class="tasto" data-az="esporta">Esporta backup</button><button class="tasto" data-az="importa">Importa backup</button></div></section>
   <section class="foglio g6"><h2>Dati della vecchia app</h2><p class="sec" style="margin-bottom:12px">Questa app usa una copia separata. Se nel frattempo hai aggiunto bollette nella vecchia, puoi ricopiare tutto: i dati presenti qui vengono sostituiti.</p><button class="tasto" data-az="ricopia">Ricopia dalla vecchia app</button></section>
@@ -350,6 +386,7 @@ async function sincro() {
 }
 
 const AZ = {
+  tema() { tema.imposta(tema.attuale() === 'scuro' ? 'chiaro' : 'scuro'); }, temaScelto(e) { tema.imposta(e.dataset.v); },
   demo() { demo = true; D.imposta(D.esempio()); vista = 'casa'; setStato('Dati di esempio'); render(); },
   fineDemo() { demo = false; D.imposta(D.vuoto()); vista = 'ingresso'; render(); },
   anno(e) { const y = +e.dataset.y; nascosti.has(y) ? nascosti.delete(y) : nascosti.add(y); salvaAnni(); },
@@ -370,7 +407,7 @@ const AZ = {
   async ricopia() { if (demo) return avviso('Non disponibile con i dati di esempio.'); try { const n = await A.dallaVecchia(); if (confirm(`Nella vecchia app ci sono ${UTZ.reduce((s, u) => s + n[u].b.length, 0)} bollette. Sostituire i dati di questa app?`)) await sostituisciTutto(n, 'Dati ricopiati dalla vecchia app.'); } catch (e) { avviso('Dati non ricopiati: ' + e.message + '.', true); } },
   esci() { if (demo) return AZ.fineDemo(); if (!confirm('Uscire? I dati su MEGA restano, la copia su questo dispositivo viene tolta.')) return; A.esci(); vista = 'ingresso'; render(); }
 };
-function tieni() { const y = scrollY; render(); scrollTo(0, y); }
+function tieni() { const y = scrollY; anima = false; render(); scrollTo(0, y); }
 function salvaAnni() { ls.set('bollette_anni_off', JSON.stringify([...nascosti])); tieni(); }
 
 document.addEventListener('click', e => { const v = e.target.closest('[data-vai]'); if (v) { vai(v.dataset.vai); return; } const a = e.target.closest('[data-az]'); if (a) AZ[a.dataset.az](a); });
@@ -396,7 +433,8 @@ document.addEventListener('dragover', e => { if ([...(e.dataTransfer?.types || [
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('zona')?.classList.remove('sopra'); });
 document.addEventListener('drop', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); $('zona')?.classList.remove('sopra'); if (conFile(e)) carica(e.dataTransfer.files); });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installa = e; if (vista === 'imp') render(); });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (vista !== 'modulo' && vista !== 'ingresso') tieni(); });
+// il modulo e l'accesso non si ridisegnano, per non perdere quello che stai scrivendo
+addEventListener('tema', () => { if (vista !== 'modulo' && vista !== 'ingresso') tieni(); });
 
 if (A.haSessione()) { A.copiaLocale(); vista = location.hash === '#aggiungi' ? 'aggiungi' : 'casa'; render(); sincro(); } else { vista = 'ingresso'; render(); }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
